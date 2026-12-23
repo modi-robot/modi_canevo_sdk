@@ -49,6 +49,7 @@ add_sdk_example(example_multi_joints_pp_csv example_multi_joints/example_pp_csv.
 
 add_sdk_example(example_tool_io example_tool_io/example_tool_io.cpp)
 add_sdk_example(example_tool_rs485 example_tool_io/example_tool_rs485.cpp)
+add_sdk_example(example_gripper_opening_interval example_tool_io/example_gripper_opening_interval.cpp)
 add_sdk_example(example_regen example_regen/example_regen.cpp)
 
 add_sdk_example(example_multi_joints_set_zero example_multi_joints/example_set_zero.cpp)

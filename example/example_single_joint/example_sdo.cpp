@@ -101,9 +101,21 @@ int main(int argc, char* argv[]) {
   std::cout << "抱闸状态: " << joint.NrtGetBrakeStatus() << std::endl;
   std::cout << "参数保存标志: " << joint.NrtGetSaveParamsOk() << std::endl;
 
-  std::cout << "速度环增益(Hz): " << joint.NrtGetCtrlParam(0x00) << std::endl;
-  std::cout << "电流环比例增益(Hz): " << joint.NrtGetCtrlParam(0x09)
-            << std::endl;
+  uint16_t speed_loop_gain = 0;
+  if (const int result = joint.NrtGetCtrlParam(0x00, speed_loop_gain);
+      result == 0) {
+    std::cout << "速度环增益(Hz): " << speed_loop_gain << '\n';
+  } else {
+    std::cerr << "读取速度环增益失败，错误码 " << result << '\n';
+  }
+
+  uint16_t current_loop_gain = 0;
+  if (const int result = joint.NrtGetCtrlParam(0x09, current_loop_gain);
+      result == 0) {
+    std::cout << "电流环比例增益(Hz): " << current_loop_gain << '\n';
+  } else {
+    std::cerr << "读取电流环比例增益失败，错误码 " << result << '\n';
+  }
 
   std::cout << "电机编码器分辨率(P/R): " << joint.NrtGetMotorEncRes()
             << std::endl;

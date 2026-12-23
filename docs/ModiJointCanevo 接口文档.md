@@ -209,10 +209,9 @@ SDK 接口返回值统一使用的错误码，底层类型 `int`。
 > - Rx 线程会尽力使用 `sched_policy`、`sched_priority` 和
 >   `cpu_affinity`；缺少权限时会降级或打印警告，SDK 不创建用户控制循环线程
 > - CPU 亲和性对实时性能至关重要，建议绑定到隔离的 CPU 核心
-> - SDK 内部固定关闭 SocketCAN 本地回环（`CAN_RAW_LOOPBACK=0`，不可配置）：
->   发送帧不再回到本机，可消除发送核上约 8 帧/周期的 `NET_RX` 软中断；
->   代价是在本机 `candump` 看不到本进程发出的 SYNC/RxPDO，需要抓这些帧时
->   请在总线上并接第二路监听设备
+> - 实时 RxPDO 发送默认开启 SocketCAN 本地回环。本机用 `candump -L can0` 可同时记录
+>   目标帧和反馈帧。主接收套接字过滤 RxPDO，回环不会在物理总线上重复发送。
+> - SDO 和工具串口透传发送保持关闭本地回环。SYNC 仍由硬件时间戳诊断按需开启回环。
 ---
 
 ## 3. 常量定义
@@ -449,7 +448,7 @@ PDO 有效期取初始化时的总线配置，默认 50 ms；反馈不可用时�
 
 | 序号 | 接口名字 | 参数 | 返回值 | 说明 |
 |------|---------|------|--------|------|
-| 62 | `NrtGetCtrlParam(sub)` | `sub`: 子索引（const uint8_t，0x00~0x0A） | `uint16_t` — 参数值，失败返回 0 | 0x07/sub 通用读取控制器参数 [非实时接口] |
+| 62 | `int NrtGetCtrlParam(const uint8_t& sub, uint16_t& value)` | `sub`: 输入子索引（0x00~0x0A）<br>`value`: 输出参数原始值，仅读取成功时写入 | `0` 表示成功，其他值为 CanEvo 错误码 | 0x07/sub 通用读取控制器参数 [非实时接口] |
 | 63 | `NrtSetCtrlParam(sub, val)` | `sub`: 子索引（const uint8_t，0x00~0x0A）<br>`val`: 写入值（const uint16_t） | `int` — CanEvoError::kOk 成功 | 0x07/sub 通用写入控制器参数 [非实时接口] |
 
 ### 5.10 SDO 编码器及摩擦参数、力矩系数（阻塞，Index 0x08 / 0x1F）
@@ -598,7 +597,7 @@ CAN 接口及 Node ID，并先备份原参数。固件以 0.001 为步进量化�
 | 0x01 | 0x0D | 抱闸状态 | uint16 | R | `NrtGetBrakeStatus()` |
 | 0x01 | 0xF0 | 保存参数 | uint16 | W | `NrtSaveParams()` |
 | 0x01 | 0xF1 | 保存参数标志 | uint16 | R | `NrtGetSaveParamsOk()` |
-| 0x07 | 0x00~0x0A | 控制器参数 | uint16 | RW | `NrtGetCtrlParam()` / `NrtSetCtrlParam()` |
+| 0x07 | 0x00~0x0A | 控制器参数 | uint16 | RW | `NrtGetCtrlParam(sub, value)` / `NrtSetCtrlParam(sub, val)` |
 | 0x08 | 0x00 | 电机轴编码器分辨率 | uint32 | R | `NrtGetMotorEncRes()` |
 | 0x08 | 0x01 | 输出轴编码器分辨率 | uint32 | R | `NrtGetOutputEncRes()` |
 | 0x08 | 0x08~0x0E | 关节摩擦参数 0~6 | uint16（原始值 / 1000） | RW | `NrtGetFrictionParam(index)` / `NrtSetFrictionParam(index, value)` |
